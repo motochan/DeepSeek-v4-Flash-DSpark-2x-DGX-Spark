@@ -42,12 +42,12 @@ then each was judged against the 0.35 source.
 | vision-exp | verified unneeded | 0.35 ships `DeepseekV4ForConditionalGeneration` + `common/vision.py`, `mm_preprocess.py`; used via hf-overrides |
 | suppress-stops-in-reasoning | rewritten | `patches/v035/10-suppress-stops-in-reasoning.py` (re-anchored on 0.35 detokenizer) |
 | gb10-spin-wait | carried unchanged | anchors match 0.35 `shm_broadcast.py` |
-| empty-encoder-output | not ported (likely unneeded) | 0.35 scheduler/outputs refactored; verify with image tests |
+| empty-encoder-output | dropped | upstream commit 7ca49fbe is an ancestor of v0.35.0 (compare API) |
 | issue22 nvfp4_ds_mla long-ctx | not ported | 0.35 SM12 path is FlashInfer sparse MLA; long-ctx decode unverified |
-| issue27 partial-prefill cap | not ported | 0.35 scheduler anchors gone |
-| issue43 decode fairness | not ported | 0.35 scheduler anchors gone |
+| issue27 partial-prefill cap | blocked | 0.35 v1 scheduler still never enforces max_num_partial_prefills; needs a rewrite against the new scheduler |
+| issue43 decode fairness | blocked | layered on issue27 |
 | issue26 hybrid SWA prefix | not ported | coordinator refactored |
-| grammar-advance (always-on) | not ported | anchors drift on 0.35; structured-output path refactored |
+| grammar-advance (always-on) | dropped | upstream #44993 merged 2026-07-23 (0416dab, ancestor of v0.35.0) |
 | issue133 triton specialization | not ported | cache_utils drift |
 | issue141 sparse-MLA decode chunk | not ported (disabled) | targets FlashInfer `_sparse_mla_sm120.py`, absent in FI 0.7.6 |
 | runtime-ablation (opt-in) | not ported | default off; checkpoint is pre-abliterated |
