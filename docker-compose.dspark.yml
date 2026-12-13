@@ -429,7 +429,7 @@ services:
         if [ -z "$${NCCL_IB_GID_INDEX:-}" ]; then unset NCCL_IB_GID_INDEX; fi;
         if [ -n "$${TORCH_FR_DUMP_TEMP_FILE:-}" ]; then mkdir -p "$$(dirname "$${TORCH_FR_DUMP_TEMP_FILE}")" || echo "warn: cannot create flight-recorder dump dir; dumps will be lost (boot continues)" >&2; fi;
         case "$${ABLATE:-0}" in 0) unset DSV4_ABLATE_FILE ;; 1) export DSV4_ABLATE_FILE=/cache/huggingface/dspark-ablation/direction_r1.pt ;; *) echo "error: ABLATE must be 0 or 1 (got: $${ABLATE})" >&2; exit 2 ;; esac;
-        if [ "$${DSPARK_VLLM_SERIES:-025}" = "035" ]; then DSPARK_KV_DTYPE=fp8; DSPARK_MOE_BACKEND=b12x; else DSPARK_KV_DTYPE=nvfp4_ds_mla; DSPARK_MOE_BACKEND=flashinfer_b12x; fi;
+        if [ "$${DSPARK_VLLM_SERIES:-025}" = "035" ]; then DSPARK_KV_DTYPE=fp8; DSPARK_MOE_BACKEND=b12x; V035_MEM_ARGS=(--skip-mm-profiling --kv-cache-memory ${DSPARK_V035_KV_CACHE_MEMORY_BYTES:-9663676416}); else DSPARK_KV_DTYPE=nvfp4_ds_mla; DSPARK_MOE_BACKEND=flashinfer_b12x; V035_MEM_ARGS=(); fi;
         if [ "$${DSPARK_VLLM_SERIES:-025}" = "035" ]; then if [ ! -f /opt/dspark-patches/v035/apply-v035.sh ]; then echo "FATAL: /opt/dspark-patches/v035/apply-v035.sh missing" >&2; exit 1; fi; bash /opt/dspark-patches/v035/apply-v035.sh || exit 1; HF_OVERRIDES_ARGS=(--hf-overrides "{\"architectures\":[\"DeepseekV4ForConditionalGeneration\"]}"); else HF_OVERRIDES_ARGS=();
         ENCODING_SOURCE="$${DSPARK_ENCODING_FILE:-}";
         if [ -z "$${ENCODING_SOURCE}" ]; then
@@ -518,6 +518,7 @@ services:
         --speculative-config "$${SPECULATIVE_CONFIG}"
         --tokenizer-mode deepseek_v4
         "$${LIMIT_MM_ARGS[@]}"
+        "$${V035_MEM_ARGS[@]}"
         --distributed-executor-backend mp
         --moe-backend "$${DSPARK_MOE_BACKEND:-flashinfer_b12x}"
         --tool-call-parser deepseek_v4
