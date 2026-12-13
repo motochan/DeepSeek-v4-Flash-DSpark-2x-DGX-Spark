@@ -1,0 +1,12 @@
+# DSv4 runtime on stock vLLM v0.35.0 (arm64 manifest; CUDA 13.2, torch 2.14,
+# FlashInfer 0.7.6.post1, arch list up to sm_120 — GB10 sm_121 runs sm_120 cubins).
+# Boot patches come from patches/v035/ (DSPARK_VLLM_SERIES=035).
+ARG BASE_IMAGE=vllm/vllm-openai:v0.35.0
+FROM ${BASE_IMAGE}
+# Compose and the 0.25-era helpers hardcode the py3.12 site path; 0.35 is py3.14.
+RUN if [ ! -e /usr/local/lib/python3.12/dist-packages/vllm ]; then \
+      rm -rf /usr/local/lib/python3.12/dist-packages && mkdir -p /usr/local/lib/python3.12 && \
+      ln -s /usr/local/lib/python3.14/dist-packages /usr/local/lib/python3.12/dist-packages; fi && \
+    apt-get update && apt-get install -y --only-upgrade linux-libc-dev curl && rm -rf /var/lib/apt/lists/* && \
+    python3 -c "import vllm,sys; assert vllm.__version__.startswith(\"0.35.\"), vllm.__version__"
+LABEL org.opencontainers.image.title="dspark-vllm-gx10-v035" ai.jameschan.vllm-series="035"
